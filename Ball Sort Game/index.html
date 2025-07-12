@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ball Sort Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <video autoplay muted loop id="bg-video">
+      <source src="./mp4/start-bg.mp4" type="video/mp4" />
+    </video>
+    
+    <div class="start-overlay">
+      <h1>Ball Sort Puzzle</h1>
+      <button onclick="startGame()">▶ Boshlash</button>
+    </div>
+  </div>
+
+  <!-- GAME UI -->
+  <div id="game-ui" style="display: none;">
+    <h1>Ball Sort Puzzle</h1>
+    <div id="game-container" class="fade-in"></div>
+
+    <div class="buttons">
+      <button onclick="restartGame()">🔄 Qayta boshlash</button>
+      <button onclick="toggleMusic()">🎵 Ovoz yoqish / o‘chirish</button>
+    </div>
+
+    <audio id="bg-music" src="./MP3/music.mp3" loop></audio>
+    <audio id="win-sound" src="./MP3/win.mp3"></audio>
+  </div>
+
+  <!-- VICTORY MODAL -->
+  <div id="victory-modal" class="modal">
+    <div class="modal-content">
+      <h2>🎉 G‘alaba!</h2>
+      <p>Barcha sharchalar to‘g‘ri ajratildi.</p>
+      <button onclick="restartVictory()">🔄 Yana o‘ynash</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
