@@ -739,3 +739,37 @@ body.light .sdk-cell.bb { border-bottom-color: rgba(30, 41, 59, 0.5); }
 body.light .sdk-cell { color: color-mix(in srgb, var(--accent) 80%, black); }
 body.light .stats-table th, body.light .stats-table td { border-color: rgba(30, 41, 59, 0.12); }
 body.light .modal { background: rgba(15, 23, 42, 0.2); }
+
+/* ================= Motor ================= */
+.stage-engine { flex-direction: column; align-items: center; }
+.eng-wrap { width: min(98vw, 440px); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.eng-strip { display: block; border-radius: 18px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); touch-action: none; }
+.eng-side {
+  width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 22px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+.eng-side.p1 { border-color: rgba(56, 189, 248, 0.7); }
+.eng-side.p2 { border-color: rgba(251, 146, 60, 0.7); }
+.eng-side.flip { transform: rotate(180deg); }
+.eng-dash { display: block; }
+.eng-pick { display: flex; align-items: center; gap: 8px; }
+.eng-pick .btn { margin: 0; width: 40px; height: 34px; padding: 0; }
+.eng-pick.locked { opacity: 0.45; pointer-events: none; }
+.eng-car-name { min-width: 150px; text-align: center; font-weight: 800; }
+.eng-info { font-weight: 700; font-size: 14px; color: var(--muted); }
+.eng-btns { display: flex; gap: 10px; width: 100%; }
+.eng-btn {
+  flex: 1; height: 70px; border-radius: 20px; font: 800 19px system-ui, sans-serif; color: #fff; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.35); touch-action: none; user-select: none; -webkit-user-select: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+.eng-gas { flex: 1.4; background: linear-gradient(135deg, rgba(239, 68, 68, 0.9), rgba(249, 115, 22, 0.6)); }
+.eng-gas.on { transform: scale(0.96); filter: brightness(1.25); }
+.eng-shift { background: linear-gradient(135deg, rgba(34, 197, 94, 0.85), rgba(20, 184, 166, 0.5)); }
+.eng-shift:active { transform: scale(0.95); }
+.eng-wrap.pvp .eng-btn { height: 58px; }
+.eng-wrap.pvp .eng-side { padding: 6px 10px; gap: 4px; }
+.eng-wrap.pvp .eng-info { display: none; }
+.eng-wrap.pvp .eng-pick .btn { height: 28px; }
+.eng-wrap.pvp { gap: 6px; }

@@ -157,6 +157,8 @@ const Music = {
   },
 
   play(id) {
+    // Motor o‘yinida musiqa yo‘q: dvigatel ovozining o‘zi musiqa
+    if (id === 'engine') { this.id = null; return this.stop(); }
     this.id = TRACKS[id] ? id : 'menu';
     if (this.unlocked && Sound.musicOn && this.playing !== this.id) this.start();
   },
