@@ -8,6 +8,8 @@
   const MODES = ['classic', 'wrap', 'walls'];
 
   let stage, canvas, ctx, snake, dir, queue, food, walls, score, speed, timer, state, mode, offSwipe;
+  /* Silliq harakat: mantiq qadamba-qadam, chizish esa har kadrda qadamlar oralig‘ida */
+  let prev = null, tickAt = 0, raf = 0, bg = null;
 
   const bestKey = () => 'snake:best' + (mode === 'classic' ? '' : ':' + mode);
   const isWall = (x, y) => walls.some(w => w.x === x && w.y === y);
@@ -35,6 +37,9 @@
 
   function reset(m = mode) {
     clearTimeout(timer);
+    stopLoop();
+    prev = null;
+    bg = null;
     mode = m;
     Store.set('snake:mode', mode);
     buildWalls();
@@ -57,8 +62,15 @@
     if (d !== last && d !== OPP[last] && queue.length < 3) queue.push(d);
   }
 
+  function startLoop() {
+    if (raf) return;
+    const loop = () => { draw(); raf = state === 'run' ? requestAnimationFrame(loop) : 0; };
+    raf = requestAnimationFrame(loop);
+  }
+  function stopLoop() { cancelAnimationFrame(raf); raf = 0; }
+
   function togglePause() {
-    if (state === 'run') { state = 'paused'; clearTimeout(timer); }
+    if (state === 'run') { state = 'paused'; clearTimeout(timer); stopLoop(); prev = null; }
     else if (state === 'paused') { state = 'run'; tick(); }
     render();
     draw();
@@ -72,6 +84,7 @@
     if (mode === 'wrap') head = { x: (head.x + G) % G, y: (head.y + G) % G };
     const ate = head.x === food.x && head.y === food.y;
     const body = ate ? snake : snake.slice(0, -1);
+    prev = snake.map(p => ({ x: p.x, y: p.y }));
     if (head.x < 0 || head.y < 0 || head.x >= G || head.y >= G || isWall(head.x, head.y) ||
         body.some(s => s.x === head.x && s.y === head.y)) {
       return gameOver();
@@ -87,13 +100,16 @@
       placeFood();
       render();
     } else snake.pop();
-    draw();
+    tickAt = performance.now();
+    startLoop();
     timer = setTimeout(tick, speed);
   }
 
   function gameOver(full) {
     state = 'over';
     clearTimeout(timer);
+    stopLoop();
+    prev = null;
     draw();
     full ? Sound.win() : Sound.lose();
     if (score >= 10) Stats.win('snake');
@@ -111,10 +127,16 @@
     if (!ctx) return;
     const s = canvas.width / G;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
-      ctx.fillStyle = (x + y) % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.07)';
-      ctx.fillRect(x * s, y * s, s, s);
+    if (!bg) {
+      bg = document.createElement('canvas');
+      bg.width = canvas.width; bg.height = canvas.height;
+      const b = bg.getContext('2d');
+      for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
+        b.fillStyle = (x + y) % 2 ? 'rgba(255,255,255,0.035)' : 'rgba(255,255,255,0.07)';
+        b.fillRect(x * s, y * s, s, s);
+      }
     }
+    ctx.drawImage(bg, 0, 0);
     if (mode === 'wrap') {
       ctx.strokeStyle = 'rgba(56,189,248,0.6)';
       ctx.setLineDash([s / 2, s / 2]);
@@ -132,14 +154,22 @@
     ctx.beginPath();
     ctx.arc((food.x + 0.36) * s, (food.y + 0.36) * s, s * 0.1, 0, Math.PI * 2);
     ctx.fill();
-    snake.forEach((p, i) => {
+    // qadamlar orasidagi ulush (0..1): har kadrda segmentlar oldingi joyidan yangisiga suriladi
+    const f = state === 'run' && prev ? Math.min(1, (performance.now() - tickAt) / speed) : 1;
+    const pos = snake.map((c, i) => {
+      const o = prev && prev[i];
+      if (!o || Math.abs(o.x - c.x) > 1 || Math.abs(o.y - c.y) > 1) return c; // devorsiz rejimda chetdan sakrash
+      return { x: o.x + (c.x - o.x) * f, y: o.y + (c.y - o.y) * f };
+    });
+    snake.forEach((_, i) => {
+      const p = pos[i];
       const k = i / snake.length;
       ctx.fillStyle = `hsl(${140 - k * 40}, 75%, ${55 - k * 20}%)`;
       const pad = i === 0 ? 1 : 2;
       roundRectPath(ctx, p.x * s + pad, p.y * s + pad, s - pad * 2, s - pad * 2, s * 0.3);
       ctx.fill();
     });
-    const hd = snake[0], [dx, dy] = VEC[dir];
+    const hd = pos[0], [dx, dy] = VEC[dir];
     ctx.fillStyle = '#111';
     [-1, 1].forEach(a => {
       const ex = (hd.x + 0.5 + dx * 0.18 + (dy ? a * 0.2 : 0)) * s;
@@ -199,7 +229,7 @@
     mount(el) {
       stage = el;
       const px = Math.min(400, Math.floor(window.innerWidth * 0.9 / G) * G);
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = canvasDPR();
       canvas = h('canvas', { class: 'snake-canvas', width: px * dpr, height: px * dpr, style: `width:${px}px;height:${px}px` });
       ctx = canvas.getContext('2d');
       const pad = h('div', { class: 'dpad' },
@@ -215,6 +245,7 @@
     pause() { if (state === 'run') togglePause(); },
     unmount() {
       clearTimeout(timer);
+      stopLoop();
       document.removeEventListener('keydown', onKey);
       offSwipe && offSwipe();
       stage = canvas = ctx = null;

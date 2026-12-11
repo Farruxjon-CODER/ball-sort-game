@@ -58,6 +58,10 @@ App.registerPage('settings', {
         choiceRow([{ label: Sound.musicOn ? '🎵 ' + t('set.on') : '🔇 ' + t('set.off'), active: Sound.musicOn, onClick: () => { Sound.toggle('music'); rerender(); } }])),
       section('🔊 ' + t('set.sfxVol'), slider(Sound.sfxVol, v => { Sound.setVolume('sfx', v); Sound.pop(); }),
         choiceRow([{ label: Sound.sfxOn ? '🔊 ' + t('set.on') : '🔈 ' + t('set.off'), active: Sound.sfxOn, onClick: () => { Sound.toggle('sound'); rerender(); } }])),
+      section('⏱ ' + t('set.fps'), choiceRow([
+        { label: t('set.on'), active: FPS.on, onClick: () => { FPS.set(true); rerender(); } },
+        { label: t('set.off'), active: !FPS.on, onClick: () => { FPS.set(false); rerender(); } }
+      ])),
       section('📳 ' + t('set.vibrate'), choiceRow([
         { label: t('set.on'), active: Sound.vibrateOn, onClick: () => { Sound.vibrateOn = true; Store.set('vibrate', true); Sound.vibrate(60); rerender(); } },
         { label: t('set.off'), active: !Sound.vibrateOn, onClick: () => { Sound.vibrateOn = false; Store.set('vibrate', false); rerender(); } }
@@ -138,7 +142,7 @@ App.registerPage('stats', {
 I18n.add({
   uz: {
     'set.lang': 'Til', 'set.theme': 'Mavzu va rang', 'set.dark': 'Qorong‘i', 'set.light': 'Yorug‘',
-    'set.musicVol': 'Musiqa balandligi', 'set.sfxVol': 'Effektlar balandligi', 'set.vibrate': 'Tebranish',
+    'set.musicVol': 'Musiqa balandligi', 'set.sfxVol': 'Effektlar balandligi', 'set.vibrate': 'Tebranish', 'set.fps': 'FPS hisoblagich',
     'set.on': 'Yoqiq', 'set.off': 'O‘chiq', 'set.reset': 'Ma’lumotlar',
     'set.resetHint': 'Barcha rekordlar, tangalar va yutuqlar o‘chadi.', 'set.resetBtn': 'Hammasini tozalash',
     'set.resetConfirm': 'Rostdan hamma ma’lumotlar o‘chirilsinmi?',
@@ -151,7 +155,7 @@ I18n.add({
   },
   ru: {
     'set.lang': 'Язык', 'set.theme': 'Тема и цвет', 'set.dark': 'Тёмная', 'set.light': 'Светлая',
-    'set.musicVol': 'Громкость музыки', 'set.sfxVol': 'Громкость эффектов', 'set.vibrate': 'Вибрация',
+    'set.musicVol': 'Громкость музыки', 'set.sfxVol': 'Громкость эффектов', 'set.vibrate': 'Вибрация', 'set.fps': 'Счётчик FPS',
     'set.on': 'Вкл', 'set.off': 'Выкл', 'set.reset': 'Данные',
     'set.resetHint': 'Удалятся все рекорды, монеты и достижения.', 'set.resetBtn': 'Сбросить всё',
     'set.resetConfirm': 'Точно удалить все данные?',
@@ -164,7 +168,7 @@ I18n.add({
   },
   en: {
     'set.lang': 'Language', 'set.theme': 'Theme and color', 'set.dark': 'Dark', 'set.light': 'Light',
-    'set.musicVol': 'Music volume', 'set.sfxVol': 'Effects volume', 'set.vibrate': 'Vibration',
+    'set.musicVol': 'Music volume', 'set.sfxVol': 'Effects volume', 'set.vibrate': 'Vibration', 'set.fps': 'FPS counter',
     'set.on': 'On', 'set.off': 'Off', 'set.reset': 'Data',
     'set.resetHint': 'All records, coins and achievements will be erased.', 'set.resetBtn': 'Reset everything',
     'set.resetConfirm': 'Really erase all data?',

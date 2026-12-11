@@ -110,6 +110,7 @@ const Sound = {
     o.stop(t0 + dur + 0.02);
   },
   vibrate(pattern) {
+    if (this.vibrateOn && window.AndroidApp) { AndroidApp.vibrate([].concat(pattern).reduce((a, b) => a + b, 0)); return; }
     if (this.vibrateOn && navigator.vibrate) { try { navigator.vibrate(pattern); } catch { /* ruxsat yo‘q */ } }
   },
   click() { this.tone(520, 0.05, 'triangle'); this.vibrate(8); },
@@ -296,7 +297,11 @@ const Achievements = {
 
 /* ================= Natijani ulashish ================= */
 const Share = {
-  url() { return location.origin + location.pathname; },
+  url() {
+    // Android ilovasi ichida havola sifatida ochiq saytni beramiz
+    if (window.AndroidApp) return 'https://farruxjon-coder.github.io/ball-sort-game/Ball%20Sort%20Game/';
+    return location.origin + location.pathname;
+  },
 
   card(text) {
     return new Promise(resolve => {
@@ -339,6 +344,12 @@ const Share = {
 
   async result(text) {
     const full = `${text} — ${t('app.title')}`;
+    if (window.AndroidApp) { // Android ulashish oynasi (rasm bilan)
+      const blob = await this.card(text).catch(() => null);
+      const b64 = blob ? await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); }) : '';
+      AndroidApp.share(full + '\n' + this.url(), b64 || '');
+      return;
+    }
     try {
       const blob = await this.card(text);
       const file = blob && new File([blob], 'natija.png', { type: 'image/png' });
@@ -425,6 +436,34 @@ const KEY_DIR = {
 };
 
 /* Canvas uchun yumaloq to‘rtburchak */
+/* Canvas piksel zichligi: 3x ekranlarda 2x yetarli — chizish 2 baravar yengil, ko‘rinish farqsiz */
+const canvasDPR = () => Math.min(2, window.devicePixelRatio || 1);
+
+/* FPS hisoblagich (Sozlamalarda yoqiladi): ekranning haqiqiy kadr tezligini ko‘rsatadi */
+const FPS = {
+  on: Store.get('showFps', false),
+  el: null, frames: 0, since: 0, raf: 0,
+  set(v) { this.on = v; Store.set('showFps', v); v ? this.start() : this.stop(); },
+  start() {
+    if (!this.el) { this.el = document.createElement('div'); this.el.className = 'fps-meter'; document.body.appendChild(this.el); }
+    this.el.hidden = false;
+    this.frames = 0; this.since = performance.now();
+    const tick = now => {
+      this.frames++;
+      if (now - this.since >= 500) {
+        const fps = Math.round(this.frames * 1000 / (now - this.since));
+        this.el.textContent = fps + ' FPS';
+        this.el.classList.toggle('low', fps < 55);
+        this.frames = 0; this.since = now;
+      }
+      this.raf = requestAnimationFrame(tick);
+    };
+    cancelAnimationFrame(this.raf);
+    this.raf = requestAnimationFrame(tick);
+  },
+  stop() { cancelAnimationFrame(this.raf); if (this.el) this.el.hidden = true; }
+};
+
 function roundRectPath(ctx, x, y, w, hh, r) {
   r = Math.min(r, w / 2, hh / 2);
   ctx.beginPath();
@@ -521,7 +560,15 @@ const App = {
     this.refreshLang(true);
     this.setupInstall();
     this.registerOffline();
+    if (FPS.on) FPS.start();
     this.route();
+  },
+
+  /* Android ilovasining orqaga tugmasi: true — ilova ichida ishlandi, false — ilovadan chiqish */
+  androidBack() {
+    if (UI.modalOpen()) { UI.closeModal(); return true; }
+    if (location.hash.length > 1) { this.goBack(); return true; }
+    return false;
   },
 
   goBack() {
@@ -570,6 +617,8 @@ const App = {
 
   show(id) {
     ['menu', 'game-view', 'page-view'].forEach(s => { $('#' + s).hidden = s !== id; });
+    // o‘yin paytida fon animatsiyasi to‘xtaydi: shisha effektlar har kadrda qayta hisoblanmaydi
+    document.body.classList.toggle('playing', id === 'game-view');
     window.scrollTo(0, 0);
   },
 
@@ -640,6 +689,7 @@ const App = {
   },
 
   async keepAwake(on) {
+    if (window.AndroidApp) { AndroidApp.keepAwake(!!on); return; }
     try {
       if (on && 'wakeLock' in navigator && !document.hidden) {
         if (!this.wakeLock) {
@@ -676,7 +726,7 @@ const App = {
     window.addEventListener('online', update);
     window.addEventListener('offline', update);
     update();
-    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.AndroidApp) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
   }
