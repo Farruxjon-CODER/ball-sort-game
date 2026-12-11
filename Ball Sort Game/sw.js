@@ -1,5 +1,5 @@
 /* Offline rejim: fayllarni keshga saqlab, internetsiz ochadi */
-const CACHE = 'game-hub-v2';
+const CACHE = 'game-hub-v3';
 const CORE = [
   './',
   './index.html',
@@ -11,8 +11,15 @@ const CORE = [
   './icons/icon-maskable-512.png',
   './js/core.js',
   './js/music.js',
+  './js/pages.js',
   './js/games/ballsort.js',
   './js/games/racing.js',
+  './js/games/sudoku.js',
+  './js/games/checkers.js',
+  './js/games/words.js',
+  './js/games/flappy.js',
+  './js/games/breakout.js',
+  './js/games/math.js',
   './js/games/g2048.js',
   './js/games/tictactoe.js',
   './js/games/memory.js',
