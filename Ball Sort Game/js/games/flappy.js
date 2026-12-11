@@ -7,7 +7,7 @@
   function layout() {
     W = Math.floor(Math.min(stage.clientWidth || window.innerWidth, 440));
     H = Math.floor(Math.max(360, Math.min(window.innerHeight - 260, W * 1.5)));
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = canvasDPR();
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     canvas.style.width = W + 'px';

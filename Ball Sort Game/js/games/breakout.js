@@ -10,7 +10,7 @@
   function layout() {
     W = Math.floor(Math.min(stage.clientWidth || window.innerWidth, 440));
     H = Math.floor(Math.max(380, Math.min(window.innerHeight - 260, W * 1.45)));
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = canvasDPR();
     canvas.width = W * dpr;
     canvas.height = H * dpr;
     canvas.style.width = W + 'px';
@@ -195,11 +195,11 @@
     pg.addColorStop(1, '#818cf8');
     ctx.fillStyle = pg;
     roundRectPath(ctx, paddle.x - paddle.w / 2, paddle.y, paddle.w, paddle.h, 6); ctx.fill();
+    // nur halqasi (shadowBlur mobil telefonlarda har kadrda juda qimmat)
+    ctx.fillStyle = 'rgba(165,180,252,0.25)';
+    ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r * 2.2, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff';
-    ctx.shadowColor = '#a5b4fc';
-    ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
     if (state !== 'run' || ball.stuck) {
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

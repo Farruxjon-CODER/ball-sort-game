@@ -1,5 +1,5 @@
 /* Offline rejim: fayllarni keshga saqlab, internetsiz ochadi */
-const CACHE = 'game-hub-v5';
+const CACHE = 'game-hub-v6';
 const CORE = [
   './',
   './index.html',

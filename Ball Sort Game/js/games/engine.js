@@ -29,7 +29,7 @@
   const PERFECT = [0.88, 0.97], LAUNCH = [0.45, 0.75];
   const kOf = car => car.redline / (RATIOS[5] * car.top); // tezlik (m/s) → RPM
 
-  let stage, mode, players, state, raceT, goAt, endBy, raf, last, paused, sides, strip, cam, skyline, clock;
+  let skyTile = null, stage, mode, players, state, raceT, goAt, endBy, raf, last, paused, sides, strip, cam, skyline, clock;
 
   /* ---------- Ovoz ---------- */
   let noise = null;
@@ -352,7 +352,7 @@
 
   /* ---------- Ko‘rinish: tuzilma ---------- */
   function fitCanvas(canvas, w, hh) {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = canvasDPR();
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(hh * dpr);
     canvas.style.width = w + 'px'; canvas.style.height = hh + 'px';
     const ctx = canvas.getContext('2d');
@@ -529,19 +529,25 @@
     sky.addColorStop(1, light ? '#e0f2fe' : '#312e81');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horizon);
     // shahar siluetlari (parallaks)
-    const off = (cam.x * cam.scale * 0.12) % 816;
-    skyline.forEach(b => {
-      for (const rep of [0, 816]) {
-        const x = b.x + rep - off;
-        if (x > W || x + b.w < 0) continue;
-        ctx.fillStyle = light ? 'rgba(71,85,105,0.55)' : 'rgba(15,23,42,0.95)';
-        ctx.fillRect(x, horizon - b.h, b.w, b.h);
-        if (!light && b.lit) {
-          ctx.fillStyle = 'rgba(253,224,71,0.55)';
-          for (let wy = horizon - b.h + 5; wy < horizon - 4; wy += 8) for (let wx = x + 3; wx < x + b.w - 3; wx += 6) if ((wx + wy) % 3 < 1.5) ctx.fillRect(wx, wy, 2, 3);
+    const off = (((cam.x * cam.scale * 0.12) % 816) + 816) % 816;
+    // shahar siluetlari bir marta alohida canvas'ga chiziladi, keyin faqat suriladi
+    const key = (light ? 'l' : 'd') + Math.round(horizon);
+    if (!skyTile || skyTile.key !== key) {
+      const c = document.createElement('canvas'), dpr = canvasDPR();
+      c.width = 816 * dpr; c.height = Math.ceil(horizon * dpr);
+      const b = c.getContext('2d');
+      b.scale(dpr, dpr);
+      skyline.forEach(bd => {
+        b.fillStyle = light ? 'rgba(71,85,105,0.55)' : 'rgba(15,23,42,0.95)';
+        b.fillRect(bd.x, horizon - bd.h, bd.w, bd.h);
+        if (!light && bd.lit) {
+          b.fillStyle = 'rgba(253,224,71,0.55)';
+          for (let wy = horizon - bd.h + 5; wy < horizon - 4; wy += 8) for (let wx = bd.x + 3; wx < bd.x + bd.w - 3; wx += 6) if ((wx + wy) % 3 < 1.5) b.fillRect(wx, wy, 2, 3);
         }
-      }
-    });
+      });
+      skyTile = { c, key };
+    }
+    for (let x = -off; x < W; x += 816) ctx.drawImage(skyTile.c, x, 0, 816, horizon);
     // asfalt
     const road = ctx.createLinearGradient(0, horizon, 0, H);
     road.addColorStop(0, light ? '#64748b' : '#1f2937');
