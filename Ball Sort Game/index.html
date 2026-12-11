@@ -1,48 +1,74 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Ball Sort Puzzle</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="description" content="Internetsiz ishlaydigan o‘yinlar: Ball Sort, Poyga, 2048, X-O, Xotira, Ilon va Minalar." />
+  <title>O‘yinlar Markazi</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <!-- START SCREEN -->
-  <div id="start-screen">
-    <video autoplay muted loop id="bg-video">
-      <source src="./mp4/start-bg.mp4" type="video/mp4" />
-    </video>
-    
-    <div class="start-overlay">
-      <h1>Ball Sort Puzzle</h1>
-      <button onclick="startGame()">▶ Boshlash</button>
-    </div>
+  <!-- MENU -->
+  <div id="menu" class="screen">
+    <header class="topbar">
+      <h1>🎮 O‘yinlar Markazi</h1>
+      <div class="topbar-actions">
+        <button id="install-btn" class="btn btn-primary" hidden>📲 O‘rnatish</button>
+        <button class="icon-btn" data-toggle="music" title="Musiqa">🎵</button>
+        <button class="icon-btn" data-toggle="sound" title="Ovoz va tebranish">🔊</button>
+      </div>
+    </header>
+    <p id="offline-status" class="offline-status"></p>
+    <div id="game-list" class="game-list"></div>
   </div>
 
-  <!-- GAME UI -->
-  <div id="game-ui" style="display: none;">
-    <h1>Ball Sort Puzzle</h1>
-    <div id="game-container" class="fade-in"></div>
-
-    <div class="buttons">
-      <button onclick="restartGame()">🔄 Qayta boshlash</button>
-      <button onclick="toggleMusic()">🎵 Ovoz yoqish / o‘chirish</button>
-    </div>
-
-    <audio id="bg-music" src="./MP3/music.mp3" loop></audio>
-    <audio id="win-sound" src="./MP3/win.mp3"></audio>
+  <!-- GAME VIEW -->
+  <div id="game-view" class="screen" hidden>
+    <header class="topbar">
+      <button id="back-btn" class="icon-btn back-btn" aria-label="Menyuga qaytish">←</button>
+      <h1 id="game-title"></h1>
+      <div class="topbar-actions">
+        <button class="icon-btn" data-toggle="music" title="Musiqa">🎵</button>
+        <button class="icon-btn" data-toggle="sound" title="Ovoz va tebranish">🔊</button>
+      </div>
+    </header>
+    <div id="game-stats" class="stats"></div>
+    <div id="game-stage" class="stage fade-in"></div>
+    <div id="game-controls" class="controls"></div>
+    <p id="game-help" class="help"></p>
   </div>
 
-  <!-- VICTORY MODAL -->
-  <div id="victory-modal" class="modal">
+  <!-- MODAL -->
+  <div id="modal" class="modal" hidden>
     <div class="modal-content">
-      <h2>🎉 G‘alaba!</h2>
-      <p>Barcha sharchalar to‘g‘ri ajratildi.</p>
-      <button onclick="restartVictory()">🔄 Yana o‘ynash</button>
+      <h2 id="modal-title"></h2>
+      <p id="modal-text"></p>
+      <div id="modal-buttons" class="modal-buttons"></div>
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <audio id="win-sound" src="./MP3/win.mp3" preload="auto"></audio>
+
+  <script src="js/core.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/games/ballsort.js"></script>
+  <script src="js/games/racing.js"></script>
+  <script src="js/games/g2048.js"></script>
+  <script src="js/games/tictactoe.js"></script>
+  <script src="js/games/memory.js"></script>
+  <script src="js/games/snake.js"></script>
+  <script src="js/games/minesweeper.js"></script>
+  <script>App.init();</script>
 </body>
 </html>
