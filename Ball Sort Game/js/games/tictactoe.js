@@ -3,7 +3,7 @@
 /* X-O (Tic-Tac-Toe): kompyuterga qarshi yoki ikki kishilik */
 (() => {
   const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-  const MODES = { easy: 'Oson bot', hard: 'Kuchli bot', pvp: '2 o‘yinchi' };
+  const MODES = ['easy', 'hard', 'pvp'];
 
   let stage, board, turn, mode, score, winLine, finished, starter, aiTimer;
 
@@ -32,9 +32,9 @@
 
   function aiMove() {
     const free = board.map((v, i) => (v ? -1 : i)).filter(i => i >= 0);
-    let idx;
-    if (mode === 'easy' && Math.random() < 0.55) idx = free[Math.floor(Math.random() * free.length)];
-    else idx = minimax(board.slice(), 'O', 0).idx;
+    const idx = mode === 'easy' && Math.random() < 0.55
+      ? free[Math.floor(Math.random() * free.length)]
+      : minimax(board.slice(), 'O', 0).idx;
     play(idx);
   }
 
@@ -55,14 +55,25 @@
     score[w.who]++;
     render();
     let title;
-    if (w.who === 'draw') { title = '🤝 Durang'; Sound.move(); }
-    else if (mode === 'pvp') { title = `🎉 ${w.who} yutdi!`; Sound.win(); }
-    else if (w.who === 'X') { title = '🎉 Siz yutdingiz!'; Sound.win(); }
-    else { title = '🤖 Bot yutdi'; Sound.lose(); }
+    if (w.who === 'draw') {
+      title = '🤝 ' + t('ttt.draw');
+      Sound.move();
+      if (mode === 'hard') Achievements.unlock('ttt_draw');
+    } else if (mode === 'pvp') {
+      title = '🎉 ' + t('ttt.wins', { p: w.who });
+      Sound.win();
+    } else if (w.who === 'X') {
+      title = '🎉 ' + t('ttt.youWin');
+      Sound.win();
+      Stats.win('tictactoe', mode === 'hard' ? 30 : 5);
+    } else {
+      title = '🤖 ' + t('ttt.botWins');
+      Sound.lose();
+    }
     setTimeout(() => UI.modal({
       title,
-      text: `Hisob — X: ${score.X} · O: ${score.O} · Durang: ${score.draw}`,
-      buttons: [{ label: '▶ Keyingi raund', primary: true, onClick: newRound }]
+      text: t('ttt.score', { x: score.X, o: score.O, d: score.draw }),
+      buttons: [{ label: t('ttt.nextRound'), primary: true, onClick: newRound }]
     }), 500);
   }
 
@@ -86,34 +97,54 @@
   }
 
   function render() {
-    const status = finished ? 'Tugadi' : (mode === 'pvp' ? `${turn} navbati` : (turn === 'X' ? 'Sizning navbat' : 'Bot o‘ylayapti…'));
-    UI.stats([['Rejim', MODES[mode]], ['X', score.X], ['O', score.O], ['Durang', score.draw], ['Holat', status]]);
+    const status = finished ? t('ttt.finished')
+      : mode === 'pvp' ? t('ttt.turnOf', { p: turn })
+      : turn === 'X' ? t('ttt.yourTurn') : t('ttt.thinking');
+    UI.stats([['X', score.X], ['O', score.O], [t('ttt.draw'), score.draw], ['', status]]);
     UI.controls([
-      ...Object.entries(MODES).map(([k, label]) => ({ label, active: k === mode, onClick: () => setMode(k) })),
-      { label: '🔄 Raund', onClick: newRound }
+      ...MODES.map(k => ({ label: t('ttt.mode.' + k), active: k === mode, onClick: () => setMode(k) })),
+      { label: t('ttt.round'), onClick: newRound }
     ]);
     const grid = h('div', { class: 'ttt-board' });
     board.forEach((v, i) => grid.append(h('button', {
       class: 'ttt-cell' + (v ? ' ' + v.toLowerCase() : '') + (winLine.includes(i) ? ' win' : ''),
-      'aria-label': `Katak ${i + 1}`,
-      onclick: () => {
-        if (mode !== 'pvp' && turn === 'O') return;
-        play(i);
-      }
+      'aria-label': String(i + 1),
+      onclick: () => { if (mode === 'pvp' || turn === 'X') play(i); }
     }, v || '')));
     stage.replaceChildren(grid);
   }
 
+  I18n.add({
+    uz: { 'ttt.title': 'X-O', 'ttt.desc': 'Klassik X-O: botga qarshi yoki do‘stingiz bilan',
+          'ttt.help': 'Bir qatorga, ustunga yoki diagonalga 3 ta belgini birinchi bo‘lib qo‘ying.',
+          'ttt.mode.easy': 'Oson bot', 'ttt.mode.hard': 'Kuchli bot', 'ttt.mode.pvp': '2 o‘yinchi', 'ttt.round': '🔄 Raund',
+          'ttt.draw': 'Durang', 'ttt.wins': '{p} yutdi!', 'ttt.youWin': 'Siz yutdingiz!', 'ttt.botWins': 'Bot yutdi',
+          'ttt.score': 'Hisob — X: {x} · O: {o} · Durang: {d}', 'ttt.nextRound': '▶ Keyingi raund',
+          'ttt.finished': 'Tugadi', 'ttt.turnOf': '{p} navbati', 'ttt.yourTurn': 'Sizning navbat', 'ttt.thinking': 'Bot o‘ylayapti…' },
+    ru: { 'ttt.title': 'Крестики-нолики', 'ttt.desc': 'Классика: против бота или вдвоём',
+          'ttt.help': 'Первым поставьте 3 знака в ряд, столбец или по диагонали.',
+          'ttt.mode.easy': 'Лёгкий бот', 'ttt.mode.hard': 'Сильный бот', 'ttt.mode.pvp': '2 игрока', 'ttt.round': '🔄 Раунд',
+          'ttt.draw': 'Ничья', 'ttt.wins': '{p} победил!', 'ttt.youWin': 'Вы победили!', 'ttt.botWins': 'Бот победил',
+          'ttt.score': 'Счёт — X: {x} · O: {o} · Ничьи: {d}', 'ttt.nextRound': '▶ Следующий раунд',
+          'ttt.finished': 'Конец', 'ttt.turnOf': 'Ход {p}', 'ttt.yourTurn': 'Ваш ход', 'ttt.thinking': 'Бот думает…' },
+    en: { 'ttt.title': 'Tic-Tac-Toe', 'ttt.desc': 'The classic: vs a bot or a friend',
+          'ttt.help': 'Be the first to get 3 in a row, column or diagonal.',
+          'ttt.mode.easy': 'Easy bot', 'ttt.mode.hard': 'Strong bot', 'ttt.mode.pvp': '2 players', 'ttt.round': '🔄 Round',
+          'ttt.draw': 'Draw', 'ttt.wins': '{p} wins!', 'ttt.youWin': 'You win!', 'ttt.botWins': 'Bot wins',
+          'ttt.score': 'Score — X: {x} · O: {o} · Draws: {d}', 'ttt.nextRound': '▶ Next round',
+          'ttt.finished': 'Finished', 'ttt.turnOf': '{p} to move', 'ttt.yourTurn': 'Your turn', 'ttt.thinking': 'Bot is thinking…' }
+  });
+
   App.register({
     id: 'tictactoe',
-    title: 'X-O',
+    title: () => t('ttt.title'),
     icon: '❌',
-    color: '#ef4444',
-    desc: 'Klassik X-O: botga qarshi yoki do‘stingiz bilan',
+    color: '#f43f5e',
+    desc: () => t('ttt.desc'),
     best: null,
     mount(el) {
       stage = el;
-      UI.help('Bir qatorga, ustunga yoki diagonalga 3 ta belgini birinchi bo‘lib qo‘ying.');
+      UI.help(t('ttt.help'));
       setMode(Store.get('ttt:mode', 'hard'));
     },
     unmount() { clearTimeout(aiTimer); stage = null; }

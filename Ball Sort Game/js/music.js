@@ -62,6 +62,53 @@ const TRACKS = {
       { drum: true, vol: 0.5, seq: 'k . h . s . h . k k h . s . h h' }
     ]
   },
+  sudoku: {
+    bpm: 80,
+    voices: [
+      { wave: 'sine', vol: 0.07, len: 1.4, seq: 'E5 . B4 . C5 . G4 . A4 . E5 . D5 - - . C5 . G4 . A4 . E4 . F4 . A4 . G4 - - .' },
+      { wave: 'triangle', vol: 0.11, seq: 'C3 - - - - - - - A2 - - - - - - - F2 - - - - - - - G2 - - - - - - -' }
+    ]
+  },
+  checkers: {
+    bpm: 92,
+    voices: [
+      { wave: 'triangle', vol: 0.08, seq: 'D5 . F5 . A5 . F5 . E5 . G5 . Bb5 - A5 . G5 . E5 . C5 . D5 . F5 . E5 . D5 - - .' },
+      { wave: 'sine', vol: 0.14, seq: 'D3 . A2 . D3 . A2 . C3 . G2 . C3 . G2 . Bb2 . F2 . Bb2 . F2 . A2 . E2 . A2 . A2 .' },
+      { drum: true, vol: 0.25, seq: 'k . . . h . . . s . . . h . . .' }
+    ]
+  },
+  words: {
+    bpm: 104,
+    voices: [
+      { wave: 'triangle', vol: 0.08, len: 0.6, seq: 'C5 D5 E5 G5 . E5 D5 . F5 E5 D5 C5 . D5 E5 . A4 C5 D5 E5 . G5 E5 . D5 C5 D5 E5 C5 - - .' },
+      { wave: 'sine', vol: 0.14, seq: 'C3 . . . G2 . . . F2 . . . G2 . . . A2 . . . E2 . . . F2 . . . G2 . . .' },
+      { drum: true, vol: 0.3, seq: 'k . h . s . h .' }
+    ]
+  },
+  flappy: {
+    bpm: 128,
+    voices: [
+      { wave: 'square', vol: 0.035, len: 0.5, seq: 'G5 . E5 . C5 . E5 . G5 . A5 . G5 - . . F5 . D5 . B4 . D5 . F5 . G5 . F5 - . .' },
+      { wave: 'triangle', vol: 0.14, len: 0.6, seq: 'C3 . G3 . C3 . G3 . A2 . E3 . A2 . E3 . F2 . C3 . F2 . C3 . G2 . D3 . G2 . D3 .' },
+      { drum: true, vol: 0.45, seq: 'k . h . s . h . k . h k s . h h' }
+    ]
+  },
+  breakout: {
+    bpm: 136,
+    voices: [
+      { wave: 'square', vol: 0.04, len: 0.5, seq: 'A4 . E5 . A5 . E5 . G4 . D5 . G5 . D5 . F4 . C5 . F5 . C5 . E4 . B4 . E5 . G#5 .' },
+      { wave: 'sawtooth', vol: 0.05, len: 0.7, seq: 'A2 A2 A3 A2 G2 G2 G3 G2 F2 F2 F3 F2 E2 E2 E3 E2' },
+      { drum: true, vol: 0.55, seq: 'k . h . s . h . k k h . s . h h' }
+    ]
+  },
+  math: {
+    bpm: 118,
+    voices: [
+      { wave: 'triangle', vol: 0.08, len: 0.6, seq: 'C5 E5 G5 E5 F5 A5 G5 . E5 G5 C6 G5 A5 F5 G5 . D5 F5 A5 F5 E5 G5 C6 . B5 G5 D5 G5 C6 - - .' },
+      { wave: 'sine', vol: 0.14, seq: 'C3 . . . F2 . . . C3 . . . F2 . . . D3 . . . C3 . . . G2 . . . C3 . . .' },
+      { drum: true, vol: 0.4, seq: 'k . h h s . h .' }
+    ]
+  },
   minesweeper: {
     bpm: 100,
     voices: [
@@ -125,12 +172,21 @@ const Music = {
     this.stop();
     this.gain = ctx.createGain();
     this.gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    this.gain.gain.exponentialRampToValueAtTime(0.9, ctx.currentTime + 0.6);
+    this.gain.gain.exponentialRampToValueAtTime(this.level(), ctx.currentTime + 0.6);
     this.gain.connect(ctx.destination);
     this.playing = this.id;
     this.step = 0;
     this.nextTime = ctx.currentTime + 0.08;
     this.timer = setInterval(() => this.schedule(), 30);
+  },
+
+  level() { return Math.max(0.0001, 0.9 * Sound.musicVol); },
+
+  applyVolume() {
+    if (!this.gain || !Sound.ctx) return;
+    const t0 = Sound.ctx.currentTime;
+    this.gain.gain.cancelScheduledValues(t0);
+    this.gain.gain.setTargetAtTime(this.level(), t0, 0.05);
   },
 
   stop() {

@@ -1,6 +1,6 @@
 # 🎮 O‘yinlar Markazi — Ball Sort and more
 
-A collection of 7 browser games that work **offline** and install on Android as an app. Written in plain JavaScript with no libraries, styled with a "liquid glass" look.
+A collection of 13 browser games that work **offline** and install on Android as an app. Written in plain JavaScript with no libraries, styled with a "liquid glass" look.
 
 **🔗 Play:** https://farruxjon-coder.github.io/ball-sort-game/Ball%20Sort%20Game/
 
@@ -12,22 +12,33 @@ A collection of 7 browser games that work **offline** and install on Android as 
 
 | Game | Description |
 |------|-------------|
-| 🧪 **Ball Sort** | Sort colored balls into glass tubes. Levels from 4 to 12 colors, undo, one extra tube per level, move records |
-| 🏎️ **Poyga** | Top-down racing on a 3-lane road: dodge traffic, collect coins, speed keeps rising |
-| 🔢 **2048** | Merge equal tiles to reach 2048. Arrow keys / WASD / swipe, undo, best score |
-| ❌ **X-O** | Tic-tac-toe vs an easy or unbeatable (minimax) bot, or two players |
-| 🃏 **Xotira** | Memory card pairs, 4×4 or 6×6, timer and records |
-| 🐍 **Ilon** | Snake with increasing speed, swipe and on-screen D-pad on phones |
-| 💣 **Minalar** | Minesweeper in 3 sizes, safe first click, flags via right-click / long press |
+| 🧪 **Ball Sort** | Sort colored balls into glass tubes. 4 to 12 colors, every level checked to be solvable, hints, flying-ball animation, 1–3 stars by move count |
+| 🏎️ **Poyga** | Top-down racing: dodge traffic, collect coins and ⚡ nitro, day/night cycle, tilt-to-steer, cars bought in the shop |
+| 🧩 **Sudoku** | Generated puzzles with a single solution, 3 levels, pencil notes, hints, daily puzzle |
+| ⚫ **Shashka** | Russian checkers: mandatory and chained captures, flying kings, easy/strong bot or two players |
+| 🔢 **2048** | 4×4, 5×5 and 6×6 boards, undo, best score per size |
+| 🔤 **So‘z topish** | Word search in the chosen language, drag across letters, easy and hard grids |
+| 🎈 **Shar** | Tap to keep a balloon flying between glass pillars |
+| 🧱 **G‘isht** | Breakout: paddle, levels, tougher bricks and power-ups |
+| ➗ **Matematika** | 60-second mental math race with streak bonuses |
+| ❌ **X-O** | Tic-tac-toe vs an easy or unbeatable bot, or two players |
+| 🃏 **Xotira** | Memory pairs, 4×4 or 6×6, plus a daily board |
+| 🐍 **Ilon** | Snake with classic, no-walls and obstacle modes |
+| 💣 **Minalar** | Minesweeper in 3 sizes plus a daily board |
 
 ## ✨ Features
 
+- **Languages:** O‘zbekcha (Latin), Ўзбекча (Cyrillic), Русский, English
+- **Coins, shop and achievements:** win games to earn coins, spend them on racing cars and app accent colors, unlock 19 achievements
+- **Stats page:** games played, wins, time spent and records for every game
+- **Daily challenges** in Sudoku, Memory and Minesweeper (same board for everyone that day)
+- **Dark and light themes**, accent colors, music and sound volume sliders
+- **Share results** as an image card (Android share sheet) or to Telegram
 - Works without internet after the first visit (service worker + web app manifest, installable as an app)
-- Progress and records saved in `localStorage`
-- Every game has its own music track, generated live with the Web Audio API (no music files, works offline)
-- Sound effects and vibration feedback, each with its own toggle
-- Built for Android: installable from Chrome ("📲 O‘rnatish"), PNG + maskable icons, safe-area layout, hardware back button returns to the menu, screen stays awake while playing, games pause when the app goes to the background
+- Every game has its own music track, generated live with the Web Audio API
+- Built for Android: installable from Chrome, maskable icons, safe-area layout, back button returns to the menu, screen stays awake, games pause in the background
 - Keyboard, mouse and touch controls, responsive layout
+- Play Market publishing guide: [ANDROID.md](ANDROID.md)
 
 ## 🚀 Run locally
 
@@ -52,6 +63,7 @@ Ball Sort Game/
 ├── js/
 │   ├── core.js     # menu, sound, storage, shared UI
 │   ├── music.js    # per-game music tracks
+│   ├── pages.js    # settings, shop, stats pages
 │   └── games/      # one file per game
 └── MP3/            # win sound
 ```

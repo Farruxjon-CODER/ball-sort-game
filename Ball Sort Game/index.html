@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#0b0d14" />
-  <meta name="color-scheme" content="dark" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="description" content="Internetsiz ishlaydigan o‘yinlar: Ball Sort, Poyga, 2048, X-O, Xotira, Ilon va Minalar." />
+  <meta name="description" content="Internetsiz ishlaydigan 13 ta o‘yin: Ball Sort, Poyga, Sudoku, Shashka, 2048 va boshqalar." />
   <title>O‘yinlar Markazi</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -22,11 +22,12 @@
   <!-- MENU -->
   <div id="menu" class="screen">
     <header class="topbar">
-      <h1>🎮 O‘yinlar Markazi</h1>
+      <h1 data-i18n="app.title">O‘yinlar Markazi</h1>
       <div class="topbar-actions">
-        <button id="install-btn" class="btn btn-primary" hidden>📲 O‘rnatish</button>
-        <button class="icon-btn" data-toggle="music" title="Musiqa">🎵</button>
-        <button class="icon-btn" data-toggle="sound" title="Ovoz va tebranish">🔊</button>
+        <button id="install-btn" class="btn btn-primary" hidden>📲 <span data-i18n="ui.install"></span></button>
+        <button class="coin-btn" data-page="shop" data-i18n-title="ui.shop">🪙 <b class="coin-count">0</b></button>
+        <button class="icon-btn" data-page="stats" data-i18n-title="ui.stats">🏆</button>
+        <button class="icon-btn" data-page="settings" data-i18n-title="ui.settings">⚙️</button>
       </div>
     </header>
     <p id="offline-status" class="offline-status"></p>
@@ -36,17 +37,29 @@
   <!-- GAME VIEW -->
   <div id="game-view" class="screen" hidden>
     <header class="topbar">
-      <button id="back-btn" class="icon-btn back-btn" aria-label="Menyuga qaytish">←</button>
+      <button id="back-btn" class="icon-btn back-btn" data-i18n-title="ui.back">←</button>
       <h1 id="game-title"></h1>
       <div class="topbar-actions">
-        <button class="icon-btn" data-toggle="music" title="Musiqa">🎵</button>
-        <button class="icon-btn" data-toggle="sound" title="Ovoz va tebranish">🔊</button>
+        <button class="icon-btn" data-toggle="music" data-i18n-title="ui.music">🎵</button>
+        <button class="icon-btn" data-toggle="sound" data-i18n-title="ui.sound">🔊</button>
       </div>
     </header>
     <div id="game-stats" class="stats"></div>
     <div id="game-stage" class="stage fade-in"></div>
     <div id="game-controls" class="controls"></div>
     <p id="game-help" class="help"></p>
+  </div>
+
+  <!-- PAGES: settings / shop / stats -->
+  <div id="page-view" class="screen" hidden>
+    <header class="topbar">
+      <button id="page-back" class="icon-btn back-btn" data-i18n-title="ui.back">←</button>
+      <h1 id="page-title"></h1>
+      <div class="topbar-actions">
+        <span class="coin-btn static">🪙 <b class="coin-count">0</b></span>
+      </div>
+    </header>
+    <div id="page-body" class="page-body"></div>
   </div>
 
   <!-- MODAL -->
@@ -58,13 +71,22 @@
     </div>
   </div>
 
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
   <audio id="win-sound" src="./MP3/win.mp3" preload="auto"></audio>
 
   <script src="js/core.js"></script>
   <script src="js/music.js"></script>
+  <script src="js/pages.js"></script>
   <script src="js/games/ballsort.js"></script>
   <script src="js/games/racing.js"></script>
+  <script src="js/games/sudoku.js"></script>
+  <script src="js/games/checkers.js"></script>
   <script src="js/games/g2048.js"></script>
+  <script src="js/games/words.js"></script>
+  <script src="js/games/flappy.js"></script>
+  <script src="js/games/breakout.js"></script>
+  <script src="js/games/math.js"></script>
   <script src="js/games/tictactoe.js"></script>
   <script src="js/games/memory.js"></script>
   <script src="js/games/snake.js"></script>
