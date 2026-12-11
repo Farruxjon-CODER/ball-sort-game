@@ -275,7 +275,8 @@ const ACHIEVEMENTS = [
   { id: 'words_done', icon: '🔤', reward: 30 },
   { id: 'flappy_20', icon: '🎈', reward: 40 },
   { id: 'breakout_3', icon: '🧱', reward: 50 },
-  { id: 'math_30', icon: '➗', reward: 40 }
+  { id: 'math_30', icon: '➗', reward: 40 },
+  { id: 'engine_win', icon: '🔊', reward: 40 }
 ];
 
 const Achievements = {
@@ -363,7 +364,7 @@ const UI = {
   controls(buttons) {
     $('#game-controls').replaceChildren(...buttons.filter(Boolean).map(b =>
       h('button', {
-        class: 'btn' + (b.active ? ' active' : ''),
+        class: 'btn' + (b.active ? ' active' : '') + (b.primary ? ' btn-primary' : ''),
         disabled: !!b.disabled,
         onclick: () => { Sound.click(); b.onClick(); }
       }, b.label)
@@ -717,6 +718,7 @@ I18n.add({
     'ach.flappy_20': 'Uchuvchi', 'ach.flappy_20.d': 'Shar: 20 ta to‘siqdan o‘ting',
     'ach.breakout_3': 'G‘isht buzar', 'ach.breakout_3.d': 'G‘isht: 3-darajaga yeting',
     'ach.math_30': 'Kalkulyator', 'ach.math_30.d': 'Matematika: 30 ta to‘g‘ri javob',
+    'ach.engine_win': 'Drag qiroli', 'ach.engine_win.d': 'Motor: botni drag-poygada yuting',
     'shop.noMoney': 'Tanga yetarli emas'
   },
   ru: {
@@ -753,6 +755,7 @@ I18n.add({
     'ach.flappy_20': 'Пилот', 'ach.flappy_20.d': 'Шар: пролетите 20 препятствий',
     'ach.breakout_3': 'Разрушитель', 'ach.breakout_3.d': 'Кирпичи: дойдите до 3 уровня',
     'ach.math_30': 'Калькулятор', 'ach.math_30.d': 'Математика: 30 верных ответов',
+    'ach.engine_win': 'Король драга', 'ach.engine_win.d': 'Мотор: обгоните бота в драг-гонке',
     'shop.noMoney': 'Недостаточно монет'
   },
   en: {
@@ -789,6 +792,7 @@ I18n.add({
     'ach.flappy_20': 'Pilot', 'ach.flappy_20.d': 'Balloon: pass 20 gates',
     'ach.breakout_3': 'Wrecker', 'ach.breakout_3.d': 'Bricks: reach level 3',
     'ach.math_30': 'Calculator', 'ach.math_30.d': 'Math: 30 correct answers',
+    'ach.engine_win': 'Drag king', 'ach.engine_win.d': 'Engine: beat the bot in a drag race',
     'shop.noMoney': 'Not enough coins'
   }
 });

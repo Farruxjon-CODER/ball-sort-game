@@ -1,5 +1,5 @@
 /* Offline rejim: fayllarni keshga saqlab, internetsiz ochadi */
-const CACHE = 'game-hub-v3';
+const CACHE = 'game-hub-v5';
 const CORE = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const CORE = [
   './js/pages.js',
   './js/games/ballsort.js',
   './js/games/racing.js',
+  './js/games/engine.js',
   './js/games/sudoku.js',
   './js/games/checkers.js',
   './js/games/words.js',
